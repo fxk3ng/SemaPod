@@ -6,6 +6,7 @@ package app.semapod.di
 
 import app.semapod.analysis.AutoAnalysisSettings
 import app.semapod.analysis.LookAhead
+import app.semapod.analysis.StreamMatcher
 import app.semapod.player.download.AnalysesRun
 import app.semapod.player.download.DownloadListener
 import app.semapod.player.download.DownloadManager
@@ -83,6 +84,15 @@ object AnalysisTriggers {
         override suspend fun completed(episodeId: Long) = ahead.forget(episodeId)
 
         override suspend fun grew(episodeId: Long) = ahead.grew(episodeId)
+    }
+
+    /** S5-71: a stream of an episode analysed from another copy is matched to that copy by sound as it is cached. */
+    @Provides
+    @IntoSet
+    fun streamMatch(matcher: StreamMatcher): StreamCacheListener = object : StreamCacheListener {
+        override suspend fun completed(episodeId: Long) = matcher.cached(episodeId)
+
+        override suspend fun grew(episodeId: Long) = matcher.cached(episodeId)
     }
 
     /** S5-27: streams are fetched ahead only where the analysis would run (ADR-023). */

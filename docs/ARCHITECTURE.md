@@ -168,6 +168,10 @@ recognizer and language model each get one request at a time.
 **Streams on mobile data.** The player fetches 10 minutes ahead. A look-ahead (`AheadStage`) analyses each new part
 (from 1.5 MB on, about 90 s at 128 kbit/s) with a 90 s overlap, so ads can be skipped before the file is complete.
 
+**Streams of an episode analysed from another copy** (ADR-034). Hosts insert other ads into every fetch, so the
+analysis's times don't fit a stream fetched later. `StreamMatcher` matches the stream to the analysed copy by sound
+as it is cached, and the ads move to their places in the stream; the stream's own inserted ads are skipped too.
+
 **Four stages exist in the code but are not wired in:** `DECODE`, `VAD`, `LANGID` and `ALIGN`. The consequences matter
 for tuning:
 - Stages decode on first use, so a separate DECODE isn't needed.
@@ -273,6 +277,17 @@ remembered; later episodes of any show are searched for it. Works without a tran
 | A match snaps to the spot's edge within | 31 frames ≈ 1 s | `EDGE_FRAMES` |
 | Remembered | spots of 5 to 180 s from the 100 newest episodes | `MAX_MS`, `SPOT_EPISODES` |
 | Confidence of a hit | 0.90 | `CONFIDENCE` |
+
+SPOTS also stores the episode's own landmarks (`StreamMatch.kt`, ADR-034), thinned to one in eight by hash. A stream
+of the episode with other inserted ads is matched against them: each stream landmark votes for its shift, per block
+of about 10 s; neighbouring blocks with one shift are a piece of the show's own audio.
+
+| Setting (`StreamMatch`) | Value | Name |
+|---|---|---|
+| Landmarks kept | 1 in 8, by hash (about 70 KB an hour) | `KEEP` |
+| Block; votes a shift needs | 312 frames ≈ 10 s; 6 (± 1 frame) | `BLOCK_FRAMES`, `MIN_VOTES` |
+| A gap is an inserted ad from | 5 s, if the lengths differ by 1 s or the analysed copy had an ad there | `MIN_INSERT_MS`, `LENGTH_SLACK_MS` |
+| Kept at each edge of an inserted ad | 1 s | `MARGIN_MS` |
 
 ### 5 SYNC
 `sync/InsertionFinder.kt`, `sync/EdgeRefiner.kt`, `sync/TranscriptIndex.kt`. Puts a publisher transcript on the timeline

@@ -17,32 +17,20 @@
 <table>
   <tr>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/player-dark.png">
-        <img src="docs/images/player-light.png" alt="Player with chapters, and ads marked on the timeline">
-      </picture>
+      <img src="docs/images/player.png" alt="Player of a Forschergeist episode with its chapters on the timeline">
     </td>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/transcript-dark.png">
-        <img src="docs/images/transcript-light.png" alt="Transcript with the names of the speakers">
-      </picture>
+      <img src="docs/images/transcript.png" alt="Transcript of a Forschergeist episode, the playing line marked, with the speakers named">
     </td>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/voices-dark.png">
-        <img src="docs/images/voices-light.png" alt="Loudness and tone of each speaker">
-      </picture>
+      <img src="docs/images/voices.png" alt="Loudness of each speaker, before and after levelling">
     </td>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/calendar-dark.png">
-        <img src="docs/images/calendar-light.png" alt="Release calendar">
-      </picture>
+      <img src="docs/images/calendar.png" alt="Release calendar">
     </td>
   </tr>
   <tr>
-    <td align="center"><sub>Chapters, and ads marked on the timeline</sub></td>
+    <td align="center"><sub>Chapters on the timeline</sub></td>
     <td align="center"><sub>A transcript that knows who speaks</sub></td>
     <td align="center"><sub>Every voice at the same level</sub></td>
     <td align="center"><sub>What came out on which day</sub></td>
@@ -80,35 +68,23 @@ each speaker gets a level and a sound of their own.
 <table>
   <tr>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.png">
-        <img src="docs/images/search-light.png" alt="Search results in transcripts, with the chapter and the sentence">
-      </picture>
+      <img src="docs/images/search.png" alt="Search results in transcripts, with the chapter and the sentence">
     </td>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/person-dark.png">
-        <img src="docs/images/person-light.png" alt="Page of a guest with talk time, topics and a quote">
-      </picture>
+      <img src="docs/images/person.png" alt="Page of a host with the profile and text from Wikipedia">
     </td>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/journal-dark.png">
-        <img src="docs/images/journal-light.png" alt="Journal: the week's new episodes like a newspaper">
-      </picture>
+      <img src="docs/images/journal.png" alt="Journal: the week's new episodes like a newspaper">
     </td>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/audio-dark.png">
-        <img src="docs/images/audio-light.png" alt="Audio settings with voice boost, quieter music and speech clean-up">
-      </picture>
+      <img src="docs/images/audio.png" alt="Audio settings with skip silence, even loudness, voice modes and quieter music">
     </td>
   </tr>
   <tr>
     <td align="center"><sub>Search what was said in every episode</sub></td>
     <td align="center"><sub>A page for every host and guest</sub></td>
     <td align="center"><sub>The journal: your week as a front page</sub></td>
-    <td align="center"><sub>Voice boost, quieter music, speech clean-up</sub></td>
+    <td align="center"><sub>Skip silence, even loudness, voice modes</sub></td>
   </tr>
 </table>
 
@@ -118,10 +94,7 @@ episode.
 <table>
   <tr>
     <td width="34%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/clip-dark.png">
-        <img src="docs/images/clip-light.png" alt="The clip editor: a passage marked on the waveform, with loop, snap and fades">
-      </picture>
+      <img src="docs/images/clip.png" alt="The clip editor: a passage marked on the waveform, with loop, snap and fades">
     </td>
     <td>
       <h3>✂️ Clips worth sharing</h3>
@@ -151,44 +124,33 @@ guests in 28. The app itself is in English and German.
 its own.
 
 **🌙 Analysed overnight.** Set a podcast to "download only to analyse": its new episodes are fetched on Wi-Fi while the
-phone charges, analysed and deleted again. The transcript and chapters are there when you stream.
+phone charges, analysed and deleted again. The transcript and chapters are there when you stream, and the ads are
+skipped in the stream too: it is matched to the analysed copy by sound, also where the host inserted other ads.
 
 <table>
   <tr>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/appearance-dark.png">
-        <img src="docs/images/appearance-light.png" alt="Appearance settings with themes, palettes and own colours">
-      </picture>
+      <img src="docs/images/appearance.png" alt="Appearance settings with themes, palettes and own colours">
     </td>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/theme-magazine-dark.png">
-        <img src="docs/images/theme-magazine-light.png" alt="Player in the Magazine theme">
-      </picture>
+      <img src="docs/images/theme-magazine.png" alt="Player in the Magazine theme">
     </td>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/theme-terminal-dark.png">
-        <img src="docs/images/theme-terminal-light.png" alt="Player in the Terminal theme">
-      </picture>
+      <img src="docs/images/theme-studio.png" alt="Player in the Studio theme">
     </td>
     <td width="25%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/tuning-dark.png">
-        <img src="docs/images/tuning-light.png" alt="Advanced analysis settings">
-      </picture>
+      <img src="docs/images/tuning.png" alt="Advanced analysis settings">
     </td>
   </tr>
   <tr>
     <td align="center"><sub>Themes, palettes and your own colours</sub></td>
     <td align="center"><sub>The player in “Magazine” …</sub></td>
-    <td align="center"><sub>… and in “Terminal”</sub></td>
+    <td align="center"><sub>… and in “Studio”</sub></td>
     <td align="center"><sub>Every value of the analysis, if you want</sub></td>
   </tr>
 </table>
 
-<sub>The shows, people and texts in these pictures are invented.</sub>
+<sub>The pictures were taken in SemaPod on a Pixel phone, with podcasts under Creative Commons licences: <a href="https://forschergeist.de">Forschergeist</a> by Metaebene Personal Media – Tim Pritlove and <a href="https://hackerpublicradio.org">Hacker Public Radio</a> by its hosts, both <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Tim Pritlove's page shows text from <a href="https://en.wikipedia.org/wiki/Tim_Pritlove">Wikipedia</a> (CC BY-SA 4.0) and a photo by Manfred Werner (Tsui), <a href="https://commons.wikimedia.org/wiki/File:Tim_Pritlove_-_Chaos_Computer_Club_-_Prix_Ars_Electronica_2010_(cropped).jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. The pictures in <code>docs/images</code> are licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, unlike the code.</sub>
 
 ## Private by design
 

@@ -13,6 +13,8 @@ import app.semapod.player.discovery.Wikimedia
 import app.semapod.sema.core.people.CastReader
 import app.semapod.sema.core.people.CastStage
 import app.semapod.sema.core.people.EpisodeCast
+import app.semapod.sema.core.people.FeedPerson
+import app.semapod.sema.core.people.PeopleJson
 import app.semapod.sema.core.pipeline.StageId
 import app.semapod.sema.data.SemaPodDatabase
 import app.semapod.sema.data.library.EpisodeEntity
@@ -28,6 +30,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -54,6 +57,7 @@ class PeopleRepositoryTest {
             network == Network.API_ERROR -> HttpResponse(200, """{"error":{"code":"maxlag"}}""")
             "list=search" in url && "Ida%20Lund" in url -> HttpResponse(200, search("Q1"))
             "list=search" in url && "Tom%20Reed" in url -> HttpResponse(200, search("Q2"))
+            "list=search" in url && "Delta" in url && "haswbstatement" !in url -> HttpResponse(200, search("Q3"))
             "list=search" in url -> HttpResponse(200, """{"query":{"search":[]}}""")
             "wbgetentities" in url -> HttpResponse(200, ENTITIES)
             network == Network.NO_ARTICLES -> HttpResponse(503, "")
@@ -195,6 +199,32 @@ class PeopleRepositoryTest {
         assertEquals("Q2", guest(id).qid)
     }
 
+    /** S5-74: the feed lists an organisation as host; Wikidata knows it, but not as a human. */
+    @Test
+    fun anOrganisationTheFeedListsIsFoundToo() = runTest {
+        val podcast = db.podcastDao().insert(
+            PodcastEntity(
+                feedUrl = "https://e.org/g",
+                title = "Delta Talk",
+                subscribedAtMs = 1,
+                personsJson = PeopleJson.encodePersons(listOf(FeedPerson("Delta Water Trust", "host"))),
+            ),
+        )
+        db.episodeDao().sync(podcast, listOf(incoming(podcast, 0, "Silt", "About sediment.")), 1)
+        val id = db.episodeDao().forPodcast(podcast).single().id
+        repository.resolve(id)
+        val host = people(id).single()
+        assertEquals("Q3" to "Lead of Delta_Water_Trust.", host.qid to host.extract)
+    }
+
+    /** A name only the notes give is a person or nobody: it is never looked for among organisations. */
+    @Test
+    fun aNameFromTheNotesIsLookedForAmongHumansOnly() = runTest {
+        val (id) = show("Low water" to "Zu Gast ist Nils Quist.")
+        repository.resolve(id)
+        assertTrue(requests.none { "list=search" in it && "haswbstatement" !in it })
+    }
+
     private suspend fun analysed(id: Long, cast: EpisodeCast, version: Int) = db.semDao().saveArtifact(
         SemArtifactEntity(id, EpisodeCast.KEY, cast.encode()),
         SemStageEntity(id, StageId.CAST.key, "rules", version, "h", now),
@@ -210,9 +240,13 @@ class PeopleRepositoryTest {
         fun String.lead() = substringAfter("/summary/").substringBefore("?")
 
         val ENTITIES = """{"entities":{${
-            listOf("Q1" to "Ida Lund", "Q2" to "Tom Reed").joinToString(",") { (id, name) ->
+            listOf(
+                Triple("Q1", "Ida Lund", "river biologist"),
+                Triple("Q2", "Tom Reed", "river biologist"),
+                Triple("Q3", "Delta Water Trust", "nonprofit organisation for river deltas"),
+            ).joinToString(",") { (id, name, description) ->
                 """"$id":{"id":"$id","labels":{"en":{"value":"$name"}},"aliases":{},
-                "descriptions":{"en":{"value":"river biologist"}},"sitelinks":{"enwiki":{"title":"$name"}}}"""
+                "descriptions":{"en":{"value":"$description"}},"sitelinks":{"enwiki":{"title":"$name"}}}"""
             }
         }}}"""
     }

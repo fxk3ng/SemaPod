@@ -23,7 +23,7 @@ State of the code on 2026-12-12 (S5-35). Method: every URL, HTTP client and inte
 Every request of ours carries `SemaPod/<version>` and nothing about the listener. Like any request it shows the IP address.
 
 ## 2. What doesn't leave the phone
-- Audio given to the analysis, transcripts, analyses, voiceprints, clips, questions to the library, the listening log, the queue and positions.
+- Audio given to the analysis, transcripts, analyses, audio fingerprints (spots and episodes, ADR-034), voiceprints, clips, questions to the library, the listening log, the queue and positions.
 - Android backup and device transfer are off for all of it (`allowBackup=false`, `data_extraction_rules`). The user's own backup file goes where the user saves it; voiceprints are not in it.
 - **Guards in the build:** no Firebase Analytics, Crashlytics, Play measurement or Sentry on the class path; no transport backend for Google's logger (ADR-016).
 

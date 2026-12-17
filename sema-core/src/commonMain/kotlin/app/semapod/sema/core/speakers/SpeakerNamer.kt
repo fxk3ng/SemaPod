@@ -9,6 +9,7 @@ import app.semapod.sema.core.people.PersonNames
 import app.semapod.sema.core.pipeline.SemRepository
 import app.semapod.sema.core.pipeline.StageId
 import app.semapod.sema.core.pipeline.stages.SpeakerMerge
+import app.semapod.sema.core.publisher.SpeakerSlug
 import app.semapod.sema.core.sem.SemSpeaker
 import app.semapod.sema.core.sem.StageRecord
 import app.semapod.sema.core.text.TextLanguage
@@ -99,9 +100,12 @@ class SpeakerNamer(
         val on = enabled()
         val model = sem.load(episodeId)
         val speakers = model.speakers.filter { it.id != SpeakerMerge.UNKNOWN }
-        val publisher = speakers.mapNotNull { s -> SpeakerMerge.label(s.id, model.words)?.let { s.id to it } }.toMap()
-        val chosen = SpeakerChoices.resolve(choices, model.utterances)
         val cast = EpisodeCast.decode(sem.artifact(episodeId, EpisodeCast.KEY)) ?: EpisodeCast.NOBODY
+        // A publisher's slug ("anna-berg") becomes the cast member it stands for (S5-73).
+        val publisher = speakers.mapNotNull { s ->
+            SpeakerMerge.label(s.id, model.words)?.let { s.id to SpeakerSlug.name(it, cast.hosts + cast.guests) }
+        }.toMap()
+        val chosen = SpeakerChoices.resolve(choices, model.utterances)
         val before = SpeakerNaming.decode(sem.artifact(episodeId, SpeakerNaming.KEY))
         val book = if (on) library.load(show.podcastId) else VoiceBook()
         val episodeVoices = if (on) voices.load(episodeId) else emptyMap()

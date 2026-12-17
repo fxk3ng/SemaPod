@@ -50,6 +50,11 @@ val uploaders = listOf(
 )
 
 androidComponents {
+    // The showcase app is the debug app under another id: its tests would only repeat the debug ones.
+    beforeVariants(selector().withBuildType("showcase")) { variant ->
+        variant.hostTests.values.forEach { it.enable = false }
+        variant.deviceTests.values.forEach { it.enable = false }
+    }
     onVariants { variant ->
         val name = variant.name.replaceFirstChar { it.uppercase() }
         val modules = variant.runtimeConfiguration.incoming.resolutionResult.rootComponent.map { root ->
@@ -155,6 +160,19 @@ android {
                 "proguard-rules.pro",
             )
         }
+        // S5-72: a second app beside the debug one, for README pictures with Creative Commons shows only
+        // (docs/showcase.md). Its own package id, data and label; the debug build's adb receivers.
+        create("showcase") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".showcase"
+            versionNameSuffix = "-showcase"
+            matchingFallbacks += "debug"
+        }
+    }
+    sourceSets.getByName("showcase") {
+        java.directories += "src/debug/java"
+        kotlin.directories += "src/debug/java"
+        manifest.srcFile("src/debug/AndroidManifest.xml")
     }
 }
 

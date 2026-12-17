@@ -47,9 +47,9 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * The pictures of the README, with invented shows and drawn covers. To renew them:
- * `./gradlew :app:testDebugUnitTest -Pscreens --tests '*ReadmeScreens*'`, then copy `app/build/screens/readme-*.png` to
- * `docs/images/`.
+ * The README's screens with invented shows and drawn covers, light and dark, for checking a layout:
+ * `./gradlew :app:testDebugUnitTest -Pscreens --tests '*ReadmeScreens*'` writes `app/build/screens/readme-*.png`. The
+ * README itself shows real pictures from the showcase app (S5-76, `docs/showcase.md`).
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

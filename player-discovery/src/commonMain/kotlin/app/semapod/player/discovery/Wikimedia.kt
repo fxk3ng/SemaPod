@@ -46,9 +46,12 @@ class Wikimedia(
     suspend fun searchHumans(name: String, limit: Int = SEARCH_LIMIT): List<String> = search(name, HUMAN, limit)
 
     /** Wikidata ids of items that are instances of [instanceOf] and match [text] (S4-06b: a show's own item). */
-    suspend fun search(text: String, instanceOf: String, limit: Int = SEARCH_LIMIT): List<String> {
-        if (!QID.matches(instanceOf)) return emptyList()
-        val query = encodeQueryValue("$text haswbstatement:P31=$instanceOf")
+    suspend fun search(text: String, instanceOf: String, limit: Int = SEARCH_LIMIT): List<String> =
+        if (QID.matches(instanceOf)) searchItems("$text haswbstatement:P31=$instanceOf", limit) else emptyList()
+
+    /** Wikidata ids of items of any kind matching [text] (S5-74: an organisation a feed lists as host). */
+    suspend fun searchItems(text: String, limit: Int = SEARCH_LIMIT): List<String> {
+        val query = encodeQueryValue(text)
         val url = "$wikidataApi?action=query&list=search&srnamespace=0&srlimit=${limit.coerceIn(1, MAX_IDS)}" +
             "&format=json&formatversion=2&srsearch=$query"
         val body = transport.getWikiJson(url, userAgent, "wikidata")

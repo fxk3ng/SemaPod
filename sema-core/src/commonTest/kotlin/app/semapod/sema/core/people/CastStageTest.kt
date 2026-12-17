@@ -243,6 +243,16 @@ class CastStageTest {
         assertEquals(emptyList(), guests("Dams", "Tom Reed speaks with Dana Amos on the phone, aides say."))
     }
 
+    /** S5-75: the show title names a host by first name or surname, not by an organisation's middle word. */
+    @Test
+    fun onlyAFirstNameOrSurnameTiesANameToTheShowTitle() {
+        val info = EpisodeInfo(1, "Clear as in Water", "Two requests", "", emptyList(), emptyList(), "Clear Water")
+        val m = CastMaterial(info, emptyList())
+        assertEquals(null, CastEvidence.host("River Water Trust", m))
+        assertEquals("show name", CastEvidence.host("Ida Water", m))
+        assertEquals("show name", CastEvidence.host("Clear Lund", m))
+    }
+
     @Test
     fun aBroadcasterThatNamesItselfAsTheHostIsNone() {
         val self = listOf(FeedPerson("RTXY", "host"))

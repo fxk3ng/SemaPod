@@ -20,8 +20,9 @@ import app.semapod.sema.core.pipeline.StageId
 class NamesStage(private val namer: SpeakerNamer) : PipelineStage {
     override val id = StageId.NAMES
 
-    // 5 (S5-60): roles told by wording ("mein Gast ist", "danke für die Einladung"). No stage comes after this one.
-    override val version = 5
+    // 5 (S5-60): roles told by wording ("mein Gast ist", "danke für die Einladung"). 6 (S5-73): a publisher's slug
+    // ("anna-berg") named as the cast member it stands for. No stage comes after this one.
+    override val version = 6
 
     override suspend fun inputHash(ctx: StageContext): String = ctx.upstreamHash(
         StageId.CAST,

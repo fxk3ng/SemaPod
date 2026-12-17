@@ -14,6 +14,7 @@ import app.semapod.sema.core.pipeline.stages.DecodingProgress
 import app.semapod.sema.core.pipeline.stages.PcmStore
 import app.semapod.sema.core.sem.AdSegment
 import app.semapod.sema.core.sem.AdType
+import app.semapod.sema.core.sem.StageRecord
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -256,6 +257,9 @@ object SpotPrints {
  * Stage 1c (S3-01g): this episode against the library of remembered spots, right after the acoustic pass, so the
  * ad stage has exact spots before (or without) a transcript. Stores [SpotPrints.HITS_KEY].
  *
+ * S5-71 (ADR-034): also the episode's own print ([StreamMatch.PRINT_KEY]), so a stream fetched later, with other
+ * inserted ads, can be matched to this copy. Version 1 results stay: their episodes simply have no print.
+ *
  * The library grows while episodes are analysed; that doesn't re-run an episode already scanned (2026-12-07:
  * 23994 decoded and scanned all over again because another episode stored its prints during 23994's ASR). Only an
  * episode scanned against an empty library is scanned again once there are prints.
@@ -265,8 +269,12 @@ class SpotStage(private val pcm: PcmStore, private val library: SpotLibrary) : P
     override val version = VERSION
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
+        private const val WITHOUT_PRINT = 1
     }
+
+    override suspend fun keeps(ctx: StageContext, stored: StageRecord): Boolean =
+        stored.stageVersion == WITHOUT_PRINT && stored.inputHash == inputHash(ctx)
 
     override suspend fun inputHash(ctx: StageContext): String {
         val audio = pcm.fingerprint(ctx.episodeId) ?: throw PipelinePaused(DecodeStage.NO_AUDIO)
@@ -276,24 +284,21 @@ class SpotStage(private val pcm: PcmStore, private val library: SpotLibrary) : P
 
     override suspend fun run(ctx: StageContext, inputHash: String) {
         val prints = library.prints(ctx.episodeId)
-        val hits = if (prints.isEmpty()) {
-            emptyList()
-        } else {
-            val bar = DecodingProgress(ctx)
-            val audio = bar.open(pcm)
-            val episode = Landmarks.of(audio) {
-                ctx.checkpoint()
-                bar.report(it)
-            }
-            SpotPrints.scan(episode, prints)
+        val bar = DecodingProgress(ctx)
+        val audio = bar.open(pcm)
+        val episode = Landmarks.of(audio) {
+            ctx.checkpoint()
+            bar.report(it)
         }
-        val model = if (prints.isEmpty()) "skip:no prints" else "landmarks"
+        val hits = if (prints.isEmpty()) emptyList() else SpotPrints.scan(episode, prints)
+        val record = ctx.stageRecord("landmarks", version, inputHash)
         ctx.sem.saveArtifact(
             ctx.episodeId,
-            SpotPrints.HITS_KEY,
-            SpotPrints.encodeHits(hits),
-            ctx.stageRecord(model, version, inputHash),
+            StreamMatch.PRINT_KEY,
+            EpisodePrint(audio.durationMs, episode).encode(),
+            record,
         )
+        ctx.sem.saveArtifact(ctx.episodeId, SpotPrints.HITS_KEY, SpotPrints.encodeHits(hits), record)
     }
 }
 

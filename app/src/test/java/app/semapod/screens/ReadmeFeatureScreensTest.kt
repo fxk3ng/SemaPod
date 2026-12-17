@@ -57,7 +57,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.ZoneId
 
-/** More pictures of the README, made like those of [ReadmeScreensTest]. */
+/** More of the README's screens, made like those of [ReadmeScreensTest]. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = android.app.Application::class, qualifiers = "w411dp-h840dp-xhdpi", sdk = [35])

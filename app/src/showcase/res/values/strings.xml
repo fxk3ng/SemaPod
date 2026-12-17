@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- S5-72: told apart from the debug app on the launcher. -->
+    <string name="app_name" translatable="false">SemaPod Showcase</string>
+</resources>

@@ -21,10 +21,13 @@ object SpeakerLabel {
 
     /**
      * The name to show for [speakerId] with its stored [label]: the label, or the publisher's own ("pub:Anna"); null
-     * for a numbered one (S5-60: "Speaker 0" from an older analysis is still stored) and the analysis' "S2".
+     * for a numbered one (S5-60: "Speaker 0" from an older analysis is still stored) and the analysis' "S2". A
+     * publisher's slug shows as a name ("anna-berg" → "Anna Berg", S5-73) until the analysis names the speaker.
      */
-    fun shown(speakerId: String, label: String?): String? = label?.takeUnless(::isNumbered)
-        ?: speakerId.takeIf { it.startsWith(PUBLISHER) }?.removePrefix(PUBLISHER)?.takeUnless(::isNumbered)
+    fun shown(speakerId: String, label: String?): String? = (
+        label?.takeUnless(::isNumbered)
+            ?: speakerId.takeIf { it.startsWith(PUBLISHER) }?.removePrefix(PUBLISHER)?.takeUnless(::isNumbered)
+        )?.let { SpeakerSlug.name(it) }
 
     /** "pub:Speaker 1" → 1: the number a publisher's transcript gave a voice. */
     fun number(speakerId: String): Int? = speakerId.takeIf { it.startsWith(PUBLISHER) }?.removePrefix(PUBLISHER)

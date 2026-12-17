@@ -104,6 +104,26 @@ class NamesStageTest {
     }
 
     @Test
+    fun aPublishersSlugsBecomeTheCastsNames() = runTest {
+        // S5-73: Podlove's JSON transcript names speakers by slug, the cast has the names.
+        episode(
+            5,
+            "pub:gustavholm" to "Weiter geht es mit den Häfen.",
+            "pub:lea-sommer" to "Und mit den Kränen.",
+            "pub:jonas-roth" to "Und mit den Schiffen.",
+        )
+        run(5, on = false)
+        assertEquals(
+            mapOf(
+                "pub:gustavholm" to "Gustav Holm",
+                "pub:lea-sommer" to "Lea Sommer",
+                "pub:jonas-roth" to "Jonas Roth",
+            ),
+            labels(5),
+        )
+    }
+
+    @Test
     fun offWithNobodyToTellApartItRecordsNothing() = runTest {
         sem.saveMerged(4, emptyList(), emptyList(), emptyList(), StageRecord("merge", "x", 1, "h", 1))
         run(4, on = false)

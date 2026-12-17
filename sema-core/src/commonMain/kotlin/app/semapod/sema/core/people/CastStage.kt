@@ -46,7 +46,8 @@ class CastStage(private val reader: CastReader) : PipelineStage {
     }
 
     companion object {
-        const val VERSION = 5
+        // 6 (S5-75): only a name's first or last word ties it to the show title ("show name").
+        const val VERSION = 6
         private const val KEPT = 4
     }
 }

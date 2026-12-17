@@ -225,7 +225,10 @@ class SpotPrintsTest {
         assertEquals(HeadStage.HEAD_HASH, model.stages.getValue("spots").inputHash) // SPOTS still scans it all
     }
 
-    /** A library that grows doesn't re-scan an episode; one that was empty does, once it has prints. */
+    /**
+     * A library that grows doesn't re-scan an episode; one that was empty does, once it has prints. Without prints the
+     * episode's own print is still made (S5-71).
+     */
     @Test
     fun aGrowingLibraryDoesNotRescanButAnEmptyOneDoesOnceItHasPrints() = runTest {
         var opens = 0
@@ -250,14 +253,43 @@ class SpotPrintsTest {
         val sem = InMemorySem()
         suspend fun run() = PipelineRunner(listOf(stage), sem, InMemoryChunks()) { 1L }.run(1)
         run()
-        assertEquals("skip:no prints", sem.stages(1).getValue("spots").modelId)
+        assertEquals("landmarks", sem.stages(1).getValue("spots").modelId)
+        assertEquals(60_000, EpisodePrint.decode(sem.artifact(1, StreamMatch.PRINT_KEY))?.durationMs)
+        assertEquals(1, opens)
         val print = SpotPrint("A", 10, Prints(IntArray(SPOT) { it }, IntArray(SPOT)))
         library = listOf(print)
         run() // the first prints: scanned
-        assertEquals(1, opens)
+        assertEquals(2, opens)
         library = listOf(print, print)
         run() // more prints: not scanned again
+        assertEquals(2, opens)
+    }
+
+    /** A result of version 1 (before the episode's own print) stays: ADS and all after it would run again. */
+    @Test
+    fun aResultWithoutThePrintStays() = runTest {
+        var opens = 0
+        val pcm = object : PcmStore {
+            override val decoderId = "fake"
+
+            override suspend fun fingerprint(episodeId: Long) = "fp"
+
+            override suspend fun open(episodeId: Long): PcmSource = episode(1, 60_000).also { opens++ }
+
+            override suspend fun release(episodeId: Long) = Unit
+        }
+        val library = object : SpotLibrary {
+            override suspend fun hasPrints(episodeId: Long) = false
+
+            override suspend fun prints(episodeId: Long) = emptyList<SpotPrint>()
+        }
+        val sem = InMemorySem()
+        PipelineRunner(listOf(SpotStage(pcm, library)), sem, InMemoryChunks()) { 1L }.run(1)
+        val hash = sem.stages(1).getValue("spots").inputHash
+        sem.saveArtifact(1, SpotPrints.HITS_KEY, "[]", StageRecord("spots", "skip:no prints", 1, hash, 1))
+        PipelineRunner(listOf(SpotStage(pcm, library)), sem, InMemoryChunks()) { 1L }.run(1)
         assertEquals(1, opens)
+        assertEquals(1, sem.stages(1).getValue("spots").stageVersion)
     }
 
     private companion object {

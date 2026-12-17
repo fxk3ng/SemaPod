@@ -4,9 +4,12 @@
  */
 package app.semapod.ads
 
+import app.semapod.ai.api.TimeRange
 import app.semapod.player.playback.OpenedAudio
 import app.semapod.player.playback.PlayedAudio
 import app.semapod.sema.core.ads.SponsorChapters
+import app.semapod.sema.core.ads.StreamMap
+import app.semapod.sema.core.ads.StreamMatch
 import app.semapod.sema.core.pipeline.stages.AnalysedAudio
 import app.semapod.sema.core.sem.AdType
 import app.semapod.sema.data.SemaPodDatabase
@@ -31,6 +34,9 @@ data class AdMark(val startMs: Long, val endMs: Long, val skip: Boolean, val ins
  *   the network, not the show.
  * - S5-26: detected ads skip only in the copy of the audio that was analysed ([AudioMatch]); in another (a stream
  *   after the download was deleted, where inserted ads may have other lengths) they are only marked.
+ * - S5-71 (ADR-034): unless that stream was matched to the analysed copy by sound ([StreamMap]): then the ads move
+ *   to their place in the stream and skip, the stream's own inserted ads skip as inserted, and ads past the part
+ *   matched so far are marked where the last shift puts them.
  */
 object AdRules {
     const val MIN_CONFIDENCE = 0.8f
@@ -40,19 +46,39 @@ object AdRules {
         chapters: List<PublisherChapterEntity>,
         playHostReads: Boolean,
         sameAudio: Boolean = true,
+        stream: StreamMap? = null,
     ): List<AdMark> {
-        val detected = ads.map {
+        val own = ads.map {
             val inserted = it.type == AdType.DAI
             AdMark(
                 startMs = it.startMs,
                 endMs = it.endMs,
-                skip = sameAudio && it.confidence >= MIN_CONFIDENCE && (inserted || !playHostReads),
+                skip = it.confidence >= MIN_CONFIDENCE && (inserted || !playHostReads),
                 inserted = inserted,
             )
+        }
+        val detected = when {
+            sameAudio -> own
+            stream != null -> inStream(own, stream)
+            else -> own.map { it.copy(skip = false) }
         }
         val sponsor = SponsorChapters.find(chapters.map { SponsorChapters.Chapter(it.startMs, it.endMs, it.title) })
             .map { AdMark(it.startMs, it.endMs, skip = !playHostReads, inserted = false) }
         return (detected + sponsor).sortedBy { it.startMs }
+    }
+
+    private fun inStream(marks: List<AdMark>, stream: StreamMap): List<AdMark> {
+        val last = stream.pieces.lastOrNull()
+        val matched = stream.ads(
+            marks,
+            range = { TimeRange(it.startMs, it.endMs) },
+            moved = { mark, at -> mark.copy(startMs = at.startMs, endMs = at.endMs) },
+            inserted = { AdMark(it.startMs, it.endMs, skip = true, inserted = true) },
+        )
+        if (stream.complete || last == null) return matched
+        val ahead = marks.filter { it.startMs >= last.analysedEndMs }
+            .map { it.copy(startMs = it.startMs + last.shiftMs, endMs = it.endMs + last.shiftMs, skip = false) }
+        return matched + ahead
     }
 }
 
@@ -78,15 +104,25 @@ class AdMarksSource @Inject constructor(private val db: SemaPodDatabase, private
         db.semDao().observeAds(episodeId),
         db.publisherDao().observeChapters(episodeId),
         db.newEpisodeDao().observePlayHostReadsOfEpisode(episodeId),
-        sameAudio(episodeId),
-    ) { ads, chapters, playHostReads, same ->
-        AdRules.marks(ads, chapters, playHostReads == true, same)
+        playing(episodeId),
+    ) { ads, chapters, playHostReads, playing ->
+        AdRules.marks(ads, chapters, playHostReads == true, playing.same, playing.stream)
     }
 
-    private fun sameAudio(episodeId: Long): Flow<Boolean> = combine(
+    /** Whether the copy that plays is the analysed one, and else its match ([StreamMap]) when it is that stream. */
+    private data class Playing(val same: Boolean, val stream: StreamMap?)
+
+    private fun playing(episodeId: Long): Flow<Playing> = combine(
         db.semDao().observeArtifact(episodeId, AnalysedAudio.KEY),
         playedAudio.observe(episodeId),
         db.downloadDao().observeDoneBytes(episodeId),
-    ) { analysed, opened, downloaded -> AudioMatch.same(AnalysedAudio.decode(analysed), opened, downloaded) }
-        .distinctUntilChanged()
+        db.semDao().observeArtifact(episodeId, StreamMatch.MAP_KEY),
+    ) { analysed, opened, downloaded, map ->
+        val same = AudioMatch.same(AnalysedAudio.decode(analysed), opened, downloaded)
+        val stream = StreamMap.decode(map)?.takeIf {
+            !same && opened != null && !opened.local &&
+                it.bytes == opened.bytes
+        }
+        Playing(same, stream)
+    }.distinctUntilChanged()
 }

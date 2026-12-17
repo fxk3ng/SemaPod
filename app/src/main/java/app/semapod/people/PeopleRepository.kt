@@ -20,6 +20,7 @@ import app.semapod.sema.core.people.PersonMatch
 import app.semapod.sema.core.people.PersonMatcher
 import app.semapod.sema.core.people.PersonPlausibility
 import app.semapod.sema.core.people.PersonRole
+import app.semapod.sema.core.people.PersonSource
 import app.semapod.sema.core.people.Plausible
 import app.semapod.sema.core.people.WikiHuman
 import app.semapod.sema.core.people.wikidataId
@@ -232,7 +233,9 @@ class PeopleRepository(
         val ids = wiki.searchHumans(c.name)
         val entities = wiki.entities(ids, languages()).onEach { seen.put(it.qid, it) }
         val context = context(episodeId)
-        val match = PersonMatcher.choose(c.name, entities.map { human(it, languages()) }, context)
+        val match = PersonMatcher.choose(c.name, entities.map { human(it, languages()) }, context).let {
+            if (it == PersonMatch.NotFound && c.source == PersonSource.FEED) notHuman(c, context) else it
+        }
         val plausible = (match as? PersonMatch.Ambiguous)?.let { plausible(episodeId, c, it.options, others) }
         when {
             plausible != null -> row(now(), episodeId, c, Status.ACCEPTED, plausible.qid, null).also {
@@ -255,6 +258,21 @@ class PeopleRepository(
     } catch (e: PodcastIndexException) {
         Log.i(TAG, "lookup failed (${e.kind})")
         row(now(), episodeId, c, Status.FAILED, null, null)
+    }
+
+    /**
+     * S5-74: a name the feed lists that is nobody on Wikidata may be an organisation hosting the show ("Software
+     * Freedom Conservancy"). Only feed names: a name spotted in the notes is a person or nothing. The matcher's rules
+     * hold (exact label or alias); humans were searched already, and an item without an article has no page to show.
+     */
+    private suspend fun notHuman(c: PersonCandidate, context: String): PersonMatch {
+        val ids = wiki.searchItems(c.name)
+        if (ids.isEmpty()) return PersonMatch.NotFound
+        val humans = wiki.claims(ids, listOf(INSTANCE_OF), languages())
+            .filter { HUMAN in it.claims[INSTANCE_OF].orEmpty() }.map { it.qid }.toSet()
+        val items = wiki.entities(ids - humans, languages()).onEach { seen.put(it.qid, it) }
+            .map { human(it, languages()) }.filter { it.sitelinks > 0 }
+        return PersonMatcher.choose(c.name, items, context)
     }
 
     /** A failed request leaves the choice to the listener rather than failing the whole lookup. */
@@ -382,8 +400,11 @@ class PeopleRepository(
         /** An article whose text didn't come: asked again after an hour. */
         const val RETRY_MS = 60L * 60 * 1000
 
-        /** S5-53 (2026-12-14): trouble at Wikidata used to count as "nobody of that name"; those are asked again. */
-        const val RULES_CHANGED_MS = 1_797_292_800_000L
+        /**
+         * Lookups before this are asked again: S5-53 (2026-12-14), trouble at Wikidata used to count as "nobody of
+         * that name"; S5-74 (2026-12-17 17:00 UTC), an organisation a feed lists was looked for among humans only.
+         */
+        const val RULES_CHANGED_MS = 1_797_526_800_000L
     }
 }
 

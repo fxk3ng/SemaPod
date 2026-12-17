@@ -16,6 +16,10 @@
             android:exported="true"
             android:permission="android.permission.DUMP" />
         <receiver
+            android:name=".debug.DebugLibraryReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <receiver
             android:name=".debug.DebugPlayerReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />

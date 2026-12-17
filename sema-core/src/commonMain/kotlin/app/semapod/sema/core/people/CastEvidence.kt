@@ -255,7 +255,9 @@ object CastEvidence {
     fun host(name: String, m: CastMaterial): String? = when {
         m.showHosts.any { same(it, name) } -> "show title"
 
-        m.showWords.isNotEmpty() && parts(name).any { it.length > MIN_PART && it in m.showWords } -> "show name"
+        // A title names a host by first name or surname ("Holm ruft an"); a middle word ("Software Freedom
+        // Conservancy" in "Free as in Freedom") is an organisation's (S5-75).
+        m.showWords.isNotEmpty() && ends(name).any { it.length > MIN_PART && it in m.showWords } -> "show name"
 
         m.signatures.any { same(it, name) } -> "signature"
 
@@ -354,3 +356,7 @@ object CastEvidence {
 private const val MIN_PART = 3
 
 private fun parts(name: String) = CastMaterial.words(name).filter { it.length >= MIN_PART }.toList()
+
+/** The first and the last word of [name]: first name and surname. */
+private fun ends(name: String) =
+    CastMaterial.words(name).toList().let { listOfNotNull(it.firstOrNull(), it.lastOrNull()) }

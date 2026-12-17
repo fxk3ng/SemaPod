@@ -11,6 +11,7 @@ import app.semapod.player.playback.StreamCache
 import app.semapod.sema.analysis.AutoAnalysisGate
 import app.semapod.sema.analysis.audio.GrowingPcm
 import app.semapod.sema.analysis.audio.MediaCodecPcmStore
+import app.semapod.sema.analysis.audio.StoredKnownAudio
 import app.semapod.sema.core.pipeline.PipelineRunner
 import app.semapod.sema.core.pipeline.PipelineStage
 import app.semapod.sema.core.pipeline.PublisherTranscriptSource
@@ -45,7 +46,9 @@ fun interface AheadStages {
  * file is complete, the full analysis takes over and the look-ahead's files go.
  *
  * Only where the analysis would run anyway ([AutoAnalysisGate]); never for a downloaded episode (the pipeline has
- * the file). One episode at a time, one step at a time: the files of the previous episode go when another starts.
+ * the file), nor for one already analysed from a whole copy (S5-71: its ads are that copy's, and [StreamMatcher]
+ * moves them into the stream; saving the stream's length here would let them skip at the old times). One episode
+ * at a time, one step at a time: the files of the previous episode go when another starts.
  */
 @Singleton
 class LookAhead @Inject constructor(
@@ -92,6 +95,7 @@ class LookAhead @Inject constructor(
     private suspend fun stepOf(episodeId: Long) {
         val total = withContext(Dispatchers.IO) { streams.length(episodeId)?.takeIf { !streams.isComplete(episodeId) } }
         if (total == null || downloads.file(episodeId) != null || !gate.allows(episodeId)) return
+        if (db.semDao().artifact(episodeId, StoredKnownAudio.KEY) != null) return // analysed from a whole copy
         switchTo(episodeId)
         analyse(episodeId, total)
     }
