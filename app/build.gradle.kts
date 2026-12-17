@@ -122,8 +122,8 @@ android {
 
     defaultConfig {
         applicationId = "app.semapod"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         buildConfigField("String", "PODCAST_INDEX_API_KEY", secret("PODCAST_INDEX_API_KEY"))
         buildConfigField("String", "PODCAST_INDEX_API_SECRET", secret("PODCAST_INDEX_API_SECRET"))
         buildConfigField("String", "SUPPORT_URL", address("semapod.supportUrl"))
