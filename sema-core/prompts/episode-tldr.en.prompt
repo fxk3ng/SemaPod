@@ -1,0 +1,23 @@
+# S2-08: episode TL;DR, key topics and key quotes from the chapter summaries.
+id: episode-tldr
+version: 2
+lang: en
+=== system
+You summarise podcast episodes. Answer only with JSON.
+=== user
+The chapters of a podcast episode:
+
+{{chapters}}
+
+Advertising is not content: leave out sponsor messages, product pitches, discount and promo codes, and
+"this episode is brought to you by", even when the hosts read them themselves.
+
+Quotable utterances:
+{{quotes}}
+
+Write in {{outputLanguage}}:
+- "tldr": exactly three short bullet points with the most important content, one sentence each.
+- "topics": up to five key topics or names, a few words each.
+- "quotes": the numbers of up to three utterances above that best represent the episode.
+
+Answer as {"tldr": ["...", "...", "..."], "topics": ["..."], "quotes": [12, 40]}.

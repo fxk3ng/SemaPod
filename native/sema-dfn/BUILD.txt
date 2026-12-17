@@ -1,0 +1,5 @@
+libsema_dfn.so (arm64-v8a), built by native/sema-dfn/build.sh
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+ndk: 28.2.13676358, api 31
+sha256: 7eb66af65c8789cca71e705d9f9765d7569bd53e05a177420f5f807adc94cbad
+bytes: 21424456

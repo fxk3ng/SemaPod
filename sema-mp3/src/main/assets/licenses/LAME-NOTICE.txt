@@ -1,0 +1,13 @@
+LAME 3.100, unmodified.
+
+Source: https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz
+SHA-256 of the archive: ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e
+Licence: GNU LGPL 2.0 or later (COPYING); see LICENSE for the LAME project's notes. https://lame.sourceforge.io/
+
+Only the encoder library is kept: include/lame.h, libmp3lame/*.c|h and libmp3lame/vector/lame_intrin.h. The
+frontend, mpglib (decoder), SSE code, build scripts and docs are left out. No file here was changed. The build
+configuration that the configure script would write is ../config/config.h; the build is ../Android.mk.
+It is built as its own shared library (libmp3lame.so) that can be replaced by another build of LAME.
+
+This app carries that source as it was built: Settings > About > LAME source code saves it as a zip
+(the files above, config.h, Android.mk, this notice and the licence).

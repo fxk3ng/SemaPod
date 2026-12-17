@@ -1,0 +1,32 @@
+# S3-03b: who hosts this episode and who is a guest, from its title and show notes. v2: notes only (Felix,
+# 2026-12-11), and a "mentioned" list, so people the episode is about have somewhere to go but "guest". The app
+# keeps a guest only with evidence in the text that they take part (CastEvidence); this answer proposes.
+id: episode-cast
+version: 2
+lang: en
+=== system
+You read a podcast episode's title and show notes and say who takes part in it. Answer with JSON only.
+=== user
+Podcast: {{show}}
+Published by: {{author}}
+Episode title: {{title}}
+
+Show notes:
+{{notes}}
+
+People the feed lists for this show or episode (not everyone listed is in every episode):
+{{listed}}
+
+Who hosted the show's recent episodes: {{recent}}
+
+Sort the people named above into three lists:
+- "hosts": who runs the show in this episode: welcomes the listeners, interviews, signs the notes. Often named in
+  the podcast's name or in the feed's list. A show can have several hosts, and they can change between episodes.
+- "guests": who is invited and talks in this episode: "with …", "mit …", "my guest …", "zu Gast …", "im Gespräch
+  mit …", "joined by …", "interview with …".
+- "mentioned": everyone else who is named: the people the episode is about or talks about, people quoted, authors
+  of books or articles discussed, politicians and celebrities in the news. A person the whole episode is about is
+  "mentioned", not a guest, unless the notes say they take part.
+Use only names written above, spelled as written. When unsure whether someone takes part, put them in "mentioned".
+
+Answer as {"hosts": ["Name", ...], "guests": ["Name", ...], "mentioned": ["Name", ...]}.

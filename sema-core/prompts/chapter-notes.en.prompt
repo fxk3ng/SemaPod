@@ -1,0 +1,20 @@
+# S2-08 map step: notes on one part of a chapter too long for a single call.
+id: chapter-notes
+version: 2
+lang: en
+=== system
+You take notes on podcast transcripts. Answer only with JSON.
+=== user
+Part of a podcast chapter. Each line starts with the utterance number in brackets and the speaker.
+
+{{transcript}}
+
+Advertising is not content: leave out sponsor messages, product pitches, discount and promo codes, and
+"this episode is brought to you by", even when the hosts read them themselves.
+
+Write in {{outputLanguage}}:
+- "notes": at most three short sentences on what is said in this part, with names and specifics.
+- "quote": the number of the most quotable utterance (a complete statement that makes sense on its
+  own), or null.
+
+Answer as {"notes": "...", "quote": 12}.

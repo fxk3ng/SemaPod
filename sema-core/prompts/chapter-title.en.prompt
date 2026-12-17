@@ -1,0 +1,16 @@
+# S5-12: a title only, when the chapter's JSON answer was unusable (a small model is more reliable with less to do).
+id: chapter-title
+version: 2
+lang: en
+=== system
+You write short chapter titles for podcast episodes. Answer with the title only.
+=== user
+Part of the transcript of one chapter of a podcast episode:
+
+{{transcript}}
+
+Advertising is not content: leave out sponsor messages, product pitches, discount and promo codes, and
+"this episode is brought to you by", even when the hosts read them themselves.
+
+Write a specific title of at most 8 words in {{outputLanguage}} naming what is actually discussed. No filler such
+as "Discussion about" or "Introduction", no chapter numbers, no quotation marks.

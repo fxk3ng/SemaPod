@@ -1,0 +1,29 @@
+# Builds on detekt's default config (buildUponDefaultConfig = true). Only overrides go here.
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  # Listener/callback overrides (Player.Listener, MediaSession.Callback) aren't design smells.
+  TooManyFunctions:
+    ignoreOverridden: true
+
+style:
+  # Preview fixtures are sample data (durations, ids), not tunable constants.
+  MagicNumber:
+    ignoreAnnotated: ['Preview']
+
+  # KMP commonMain must stay platform-free so iOS targets can be added in S6 (CLAUDE.md tech stack).
+  # With only JVM-based targets today the compiler would accept these imports, so detekt guards it.
+  ForbiddenImport:
+    active: true
+    includes: ['**/commonMain/**']
+    forbiddenImports:
+      - value: 'android.*'
+        reason: 'commonMain is shared with future iOS targets: move Android code to androidMain or an Android module'
+      - value: 'androidx.*'
+        reason: 'commonMain is shared with future iOS targets: move Android code to androidMain or an Android module'
+      - value: 'java.*'
+        reason: 'JDK APIs are unavailable on Kotlin/Native: use kotlin.* / kotlinx.* in commonMain'
+      - value: 'javax.*'
+        reason: 'JDK APIs are unavailable on Kotlin/Native: use kotlin.* / kotlinx.* in commonMain'

@@ -1,0 +1,17 @@
+# S2-07: is there a topic change at a proposed chapter boundary?
+id: chapters-verify
+version: 1
+lang: en
+=== system
+You segment podcast transcripts into chapters. Answer only with JSON.
+=== user
+Two consecutive passages from a podcast transcript. Does the second one start a new topic or
+segment (not just a new speaker or a side remark)?
+
+BEFORE:
+{{before}}
+
+AFTER:
+{{after}}
+
+Answer as {"newTopic": true|false, "confidence": 0.0-1.0}.

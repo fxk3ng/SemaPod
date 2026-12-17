@@ -1,0 +1,6 @@
+<!-- The launcher icon (app/src/main/res/drawable/ic_launcher_*.xml), original artwork of SemaPod. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="144" height="144" role="img" aria-label="SemaPod">
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#0E5A5C"/>
+  <path transform="translate(0 3)" d="M33,51v10M43,42v28M53,36v40M63,44v24M73,50v12" fill="none" stroke="#FFF" stroke-width="6.5" stroke-linecap="round"/>
+  <path fill="#FFD27A" d="M68,25.5C68.6,29.2 70.3,30.9 74,31.5C70.3,32.1 68.6,33.8 68,37.5C67.4,33.8 65.7,32.1 62,31.5C65.7,30.9 67.4,29.2 68,25.5Z"/>
+</svg>

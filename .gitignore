@@ -1,0 +1,38 @@
+# Gradle / build
+.gradle/
+.kotlin/
+build/
+# JVM crash logs (a Gradle daemon out of memory)
+hs_err_pid*.log
+replay_pid*.log
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local config & secrets (never commit — CLAUDE.md rule 4)
+local.properties
+secrets.properties
+*.keystore
+*.jks
+
+# IDE
+*.iml
+.idea/*
+!.idea/codeStyles/
+!.idea/inspectionProfiles/
+
+# OS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Third-party podcast feeds for parser tests (tools/feeds/fetch_feed_fixtures.py)
+testdata/feeds/real/
+
+# S3-01m: labelled ad corpus from the developer's own library (names their episodes); kept local.
+testdata/ads-local/
+
+# Local API keys (never commit)
+apikey.txt

@@ -1,0 +1,68 @@
+Speaker recognition in SemaPod uses the following software and models, unmodified, on this phone only.
+
+1. sherpa-onnx 2.0.3 (https://github.com/k2-fsa/sherpa-onnx)
+   Copyright (c) the sherpa-onnx authors (k2-fsa, Xiaomi Corporation).
+   Licensed under the Apache License, Version 2.0 (see "Apache License 2.0" in this list).
+
+2. ONNX Runtime, as bundled in sherpa-onnx 2.0.3 (https://github.com/microsoft/onnxruntime)
+   MIT License, text below.
+
+3. pyannote segmentation-3.0 (https://huggingface.co/pyannote/segmentation-3.0), as exported to ONNX by
+   sherpa-onnx (speaker-segmentation-models release). MIT License, text below.
+
+4. 3D-Speaker CAM++, VoxCeleb, 16 kHz (https://github.com/modelscope/3D-Speaker), as exported to ONNX by
+   sherpa-onnx (speaker-recongition-models release). Copyright (c) the 3D-Speaker authors (Alibaba DAMO Academy).
+   Licensed under the Apache License, Version 2.0 (see "Apache License 2.0" in this list).
+
+Under the Apache License, Version 2.0, these files are distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied.
+
+---------------------------------------------------------------------------------------------------------------
+ONNX Runtime
+
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---------------------------------------------------------------------------------------------------------------
+pyannote segmentation-3.0
+
+MIT License
+
+Copyright (c) 2022 CNRS
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

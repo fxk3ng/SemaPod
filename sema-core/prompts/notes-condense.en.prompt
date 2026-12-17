@@ -1,0 +1,12 @@
+# S2-08 reduce step: condense notes that don't fit the final call yet.
+id: notes-condense
+version: 1
+lang: en
+=== system
+You condense notes. Answer with the condensed notes only.
+=== user
+Notes on consecutive parts of one podcast chapter:
+
+{{notes}}
+
+Condense them into at most four sentences in {{outputLanguage}}, keeping names and specifics.

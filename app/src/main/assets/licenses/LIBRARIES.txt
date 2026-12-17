@@ -1,0 +1,57 @@
+Libraries in SemaPod, unmodified unless their own entry here says otherwise. The name after the star is the Maven
+group the build checks this list against.
+
+Under the Apache License, Version 2.0 (see "Apache License 2.0" in this list):
+
+* androidx (AndroidX: Activity, Compose, Hilt, Lifecycle, Media3, Room, WorkManager and others)
+  Copyright The Android Open Source Project. https://developer.android.com/jetpack/androidx
+* com.google.accompanist (Accompanist Drawable Painter)
+  Copyright The Android Open Source Project. https://github.com/google/accompanist
+* com.google.ai.edge.litert (LiteRT)
+  Copyright The LiteRT and TensorFlow authors. https://github.com/google-ai-edge/LiteRT
+  The licences of what its native library contains: "LiteRT: licences of its parts" below.
+* com.google.android.datatransport (Google datatransport; sends nothing in SemaPod)
+  Copyright Google LLC. https://github.com/firebase/firebase-android-sdk
+* com.google.code.findbugs (JSR 305 annotations)
+  https://code.google.com/archive/p/jsr-305
+* com.google.dagger (Dagger and Hilt)
+  Copyright The Dagger Authors. https://dagger.dev
+* com.google.errorprone (Error Prone annotations)
+  Copyright The Error Prone Authors. https://errorprone.info
+* com.google.firebase (Firebase components, annotations and encoders; no Firebase service is used)
+  Copyright Google LLC. https://github.com/firebase/firebase-android-sdk
+* com.google.guava (Guava)
+  Copyright The Guava Authors. https://github.com/google/guava
+* com.google.j2objc (J2ObjC annotations)
+  Copyright Google LLC. https://github.com/google/j2objc
+* com.squareup.okhttp3 (OkHttp)
+  Copyright Square, Inc. https://square.github.io/okhttp
+* com.squareup.okio (Okio)
+  Copyright Square, Inc. https://square.github.io/okio
+* io.coil-kt.coil3 (Coil)
+  Copyright Coil Contributors. https://coil-kt.github.io/coil
+* jakarta.inject (Jakarta Dependency Injection)
+  https://github.com/jakartaee/inject
+* javax.inject (JSR 330)
+  https://github.com/javax-inject/javax-inject
+* org.jetbrains (JetBrains annotations, Kotlin, kotlinx coroutines and serialization, Compose Multiplatform)
+  Copyright JetBrains s.r.o. and contributors. https://github.com/JetBrains
+* org.jspecify (JSpecify annotations)
+  Copyright The JSpecify Authors. https://jspecify.dev
+
+The YAMNet model for finding ads by sound (Copyright The TensorFlow Authors, https://github.com/tensorflow/models) and
+the Material icons (Copyright Google LLC, https://fonts.google.com/icons) are under the same licence.
+
+In the public domain (CC0 1.0):
+
+* org.reactivestreams (Reactive Streams)
+  http://www.reactive-streams.org
+
+Google's own terms; not open source:
+
+* com.google.mlkit (ML Kit GenAI: speech recognition and Gemini Nano, which run in Android)
+  https://developers.google.com/ml-kit/terms
+* com.google.android.gms (Google Play services client libraries, part of ML Kit)
+  https://developer.android.com/studio/terms
+* com.google.android.play (Play Core, part of LiteRT; SemaPod doesn't use it)
+  https://developer.android.com/guide/playcore/license

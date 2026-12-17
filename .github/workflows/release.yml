@@ -1,0 +1,67 @@
+name: Release
+
+# S5-64: a tag such as v0.1.0 builds the signed APK and publishes it as a GitHub release, with the notes from
+# docs/releases/<tag>.md. The key and the Podcast Index key are repository secrets (docs/RELEASING.md).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Signed APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Release notes exist
+        run: test -s "docs/releases/${GITHUB_REF_NAME}.md"
+
+      - name: Key from the secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SEMAPOD_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "SEMAPOD_KEYSTORE_BASE64 is not set"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+
+      - name: Check and build
+        env:
+          SEMAPOD_KEYSTORE: ${{ runner.temp }}/release.jks
+          SEMAPOD_KEYSTORE_PASSWORD: ${{ secrets.SEMAPOD_KEYSTORE_PASSWORD }}
+          SEMAPOD_KEY_ALIAS: ${{ secrets.SEMAPOD_KEY_ALIAS }}
+          SEMAPOD_KEY_PASSWORD: ${{ secrets.SEMAPOD_KEY_PASSWORD }}
+          PODCAST_INDEX_API_KEY: ${{ secrets.PODCAST_INDEX_API_KEY }}
+          PODCAST_INDEX_API_SECRET: ${{ secrets.PODCAST_INDEX_API_SECRET }}
+        run: >
+          ./gradlew test lint detekt ktlintCheck checkLicenseHeaders assembleRelease
+          -Psemapod.sourceUrl=${{ github.server_url }}/${{ github.repository }}
+
+      - name: Name and verify the APK
+        run: |
+          apk="SemaPod-${GITHUB_REF_NAME}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | head -3
+          sha256sum "$apk" > "$apk.sha256"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" "SemaPod-${GITHUB_REF_NAME}.apk" "SemaPod-${GITHUB_REF_NAME}.apk.sha256"
+          --title "SemaPod ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/${GITHUB_REF_NAME}.md"
+          $(case "$GITHUB_REF_NAME" in v0.*) echo --prerelease;; esac)

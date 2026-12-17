@@ -1,0 +1,21 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+# S5-29: off by default in this code style; imports left behind when code moves between files.
+ktlint_standard_no-unused-imports = enabled
+max_line_length = 120
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# S5-24: the gesture and motion settings reach every screen without being passed down each composable.
+compose_allowed_composition_locals = LocalInteraction,LocalTabs
+
+[*.{yml,yaml,json}]
+indent_size = 2

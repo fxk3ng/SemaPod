@@ -1,0 +1,26 @@
+# Copyright 2026 Felix Knauff
+# SPDX-License-Identifier: Apache-2.0
+# S3-06a (ADR-020): JNI bridge to DeepFilterNet3 (libDF on tract) for the player's speech enhancement.
+# Built by build.sh into ai-android-bundled/src/main/jniLibs/<abi>/libsema_dfn.so (committed; CI has no Rust).
+[package]
+name = "sema_dfn"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# libDF v0.5.6 (MIT OR Apache-2.0), pinned to the tag's commit; the default model is DFN3 (embedded).
+deep_filter = { git = "https://github.com/Rikorose/DeepFilterNet", rev = "978576aa8400552a4ce9730838c635aa30db5e61", default-features = false, features = ["tract", "default-model"] }
+ndarray = "0.15"
+rubato = "0.14"
+jni = "0.21"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+strip = true

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        Network only for the allowed endpoints (CLAUDE.md rule 1): RSS feeds and artwork, directory search
+        (Podcast Index, fyyd, Apple), Wikidata/Wikipedia, model downloads and audio downloads. No analytics,
+        no crash upload.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!--
+        Android's on-device speech recognizer (ML Kit GenAI) requires it even for file input, ADR-016.
+        SemaPod never records: it recognizes downloaded episodes, on the device. Asked for with that explanation.
+    -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Media controls, download progress and new-episode alerts (S1-17); asked for when first needed. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+        No cloud backup and no device-to-device transfer: user data never leaves the device
+        (CLAUDE.md rule 1). Local export/import comes in S1-09.
+    -->
+    <application
+        android:name=".SemaPodApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SemaPod">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- S4-05: semapod://episode/{guid}?t={seconds}, our own links to a moment in an episode. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="semapod" android:host="episode" />
+            </intent-filter>
+        </activity>
+
+        <!-- WorkManager starts on demand via SemaPodApplication (Hilt worker factory), not at process start. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
+        <!-- Home-screen now-playing widget (S1-08); state comes from the playback service, not periodic updates. -->
+        <receiver
+            android:name=".widget.NowPlayingWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/now_playing_widget_info" />
+        </receiver>
+        <!--
+            ADR-016: ML Kit needs Google's Clearcut classes, but its upload backend stays unregistered. Without a
+            backend, Google's transport runtime deletes ML Kit's usage events on the phone (CLAUDE.md rule 1).
+            The build fails if any backend is registered (check<Variant>NoTransportBackend). The class comes from
+            ML Kit's runtime dependencies, which lint doesn't see from the app module.
+        -->
+        <!--
+            WorkManager's one foreground service hosts both long downloads (dataSync, ADR-008) and analysis started
+            while the app is in front (mediaProcessing, ADR-018).
+        -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync|mediaProcessing"
+            tools:replace="android:foregroundServiceType" />
+
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            android:exported="false"
+            tools:ignore="MissingClass">
+            <meta-data
+                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+                tools:node="remove" />
+        </service>
+    </application>
+
+</manifest>

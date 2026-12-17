@@ -1,0 +1,23 @@
+# S2-08: title, summary and quote of one chapter whose transcript fits one call.
+id: chapter-summary
+version: 2
+lang: en
+=== system
+You write chapter titles and summaries for podcast episodes. Answer only with JSON.
+=== user
+Transcript of one chapter of a podcast episode. Each line starts with the utterance number in
+brackets and the speaker.
+
+{{transcript}}
+
+Advertising is not content: leave out sponsor messages, product pitches, discount and promo codes, and
+"this episode is brought to you by", even when the hosts read them themselves.
+
+Write in {{outputLanguage}}:
+- "title": a specific title of at most 8 words naming what is actually discussed. No filler such
+  as "Discussion about", "Introduction", "Talk on", no chapter or episode numbers, no quotation marks.
+- "summary": one or two sentences on what is said.
+- "quote": the number of the single most quotable utterance (a complete statement that makes sense
+  on its own), or null if there is none.
+
+Answer as {"title": "...", "summary": "...", "quote": 12}.

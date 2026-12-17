@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Home-screen now-playing widget (S1-08). System colours and corner radius (Android 12+ widget guidelines).
+    RemoteViews inflate framework views only, so android:tint is right here; appcompat's app:tint can't apply
+    (UseAppTint arrives with appcompat via ML Kit).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UseAppTint"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:theme="@android:style/Theme.DeviceDefault.DayNight">
+
+    <LinearLayout
+        android:id="@+id/widget_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/player_nothing_playing"
+            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <TextView
+            android:id="@+id/widget_podcast"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small"
+            android:textColor="?android:attr/textColorSecondary" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/widget_back"
+        style="@android:style/Widget.DeviceDefault.Button.Borderless"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/widget_back"
+        android:src="@drawable/ic_replay"
+        android:tint="?android:attr/colorAccent" />
+
+    <ImageButton
+        android:id="@+id/widget_play_pause"
+        style="@android:style/Widget.DeviceDefault.Button.Borderless"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/player_play"
+        android:src="@drawable/ic_play"
+        android:tint="?android:attr/colorAccent" />
+
+    <ImageButton
+        android:id="@+id/widget_forward"
+        style="@android:style/Widget.DeviceDefault.Button.Borderless"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/widget_forward"
+        android:src="@drawable/ic_forward"
+        android:tint="?android:attr/colorAccent" />
+</LinearLayout>

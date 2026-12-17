@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android Auto / media browser folders (S1-08). -->
+    <string name="browse_up_next">Up next</string>
+    <string name="browse_downloads">Downloads</string>
+    <string name="browse_podcasts">Podcasts</string>
+</resources>

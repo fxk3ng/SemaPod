@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Cleartext HTTP is allowed (ADR-006): many podcast feeds and enclosures are still served over plain http, and
+    a podcast app that can't play them is broken for those shows. The app sends no user data in these requests
+    (rule 1): only the feed or audio URL and a generic User-Agent. Everything else (directory search, model
+    downloads, Wikidata) uses https URLs in code.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

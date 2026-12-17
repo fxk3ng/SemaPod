@@ -1,0 +1,29 @@
+# S3-01: which numbered transcript lines are advertising?
+id: ad-detect
+version: 3
+lang: en
+=== system
+You find advertising in podcast transcripts. Answer only with JSON.
+=== user
+Numbered lines from a podcast transcript. The podcast may be in any language.
+
+Find the advertising:
+- sponsor reads: the hosts promote a product or service someone paid for, often with a discount code, a web address, an offer, or words like "sponsored by", "präsentiert von", "Werbepartner";
+- ads for other podcasts or shows.
+
+Not advertising:
+- the show's actual topic, also when the topic is advertising, marketing or tracking;
+- news about companies or products, guests talking about their own work;
+- the show's own intro and outro: thanking guests, where to read more, how to contact the show, asking listeners to subscribe, rate or comment;
+- a host only announcing a break ("we'll be right back") without promoting anything.
+
+Every ad has a brand that paid for it. If you can't name that brand from the text, it is not an ad.
+
+For each ad give the number of its first and its last line (including the lead-in like "This episode is brought to you by ..." and the last sentence of the read), the advertised brand, and a short quote copied word for word from the ad.
+
+Most passages contain no ads at all. If there is no ad, answer exactly {"ads": []}.
+
+{{transcript}}
+
+Answer only with JSON of this shape, using the line numbers shown above:
+{"ads": [{"first": <first line number>, "last": <last line number>, "sponsor": "<brand>", "quote": "<words copied from the ad>"}]}

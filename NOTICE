@@ -1,0 +1,10 @@
+SemaPod
+Copyright 2026 Felix Knauff
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This covers SemaPod's own source code. Libraries, models and other third-party material in this repository and in the
+app keep their own licences: see docs/THIRD_PARTY.md and the notices under */src/main/assets/licenses/. Among them:
+- LAME 3.100, LGPL-2.0-or-later, unmodified source in sema-mp3/src/main/cpp/lame
+- YAMNet, Apache-2.0, in ai-android-bundled/src/main/assets/models
+- DeepFilterNet3, MIT or Apache-2.0, and its Rust crates, in ai-android-bundled/src/main/jniLibs

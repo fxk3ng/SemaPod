@@ -1,0 +1,24 @@
+# S2-08 reduce step: title, summary and quote of a long chapter from its notes.
+id: chapter-from-notes
+version: 2
+lang: en
+=== system
+You write chapter titles and summaries for podcast episodes. Answer only with JSON.
+=== user
+Notes on one chapter of a podcast episode:
+
+{{notes}}
+
+Advertising is not content: leave out sponsor messages, product pitches, discount and promo codes, and
+"this episode is brought to you by", even when the hosts read them themselves.
+
+Quotable utterances from it:
+{{quotes}}
+
+Write in {{outputLanguage}}:
+- "title": a specific title of at most 8 words naming what is actually discussed. No filler such
+  as "Discussion about", "Introduction", "Talk on", no chapter or episode numbers, no quotation marks.
+- "summary": one or two sentences on what is said.
+- "quote": the number of the best quotable utterance above, or null.
+
+Answer as {"title": "...", "summary": "...", "quote": 12}.

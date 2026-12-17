@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SemaPod's own "journal" mark (S1-22): a page with a picture and lines of text. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M3,4h18v16H3z M5,6v12h14V6z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M7,8h4.5v4.5H7z M13,8h4v1.5h-4z M13,11h4v1.5h-4z M7,14h10v1.5H7z" />
+</vector>

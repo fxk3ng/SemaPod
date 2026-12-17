@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Analysis started while the app is in front runs as a WorkManager foreground job of type mediaProcessing
+        (API 35+, ADR-018). WorkManager's SystemForegroundService is shared with downloads (dataSync); the app
+        manifest declares the union of both types.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+</manifest>

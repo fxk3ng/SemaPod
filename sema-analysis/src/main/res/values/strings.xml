@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis_channel">Episode analysis</string>
+    <string name="analysis_notification_title">Analysing on this phone · %1$d %%</string>
+    <string name="analysis_notification_stop">Stop</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis_channel">Folgenanalyse</string>
+    <string name="analysis_notification_title">Analysiert auf diesem Telefon · %1$d %%</string>
+    <string name="analysis_notification_stop">Stopp</string>
+</resources>

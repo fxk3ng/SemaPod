@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- S5-02: a stream that failed offline resumes when a network is back (ResumeOnNetwork). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Media notification on Android 13+. The app asks for it the first time playback starts. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- S5-09: a short buzz confirms that a shake started the sleep timer over. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- S5-07, opt-in: AirPods' in-ear state comes only in their Bluetooth LE broadcasts (PauseOnEarOut). Never used
+         for location; asked for only when the listener turns the setting on. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+
+    <application>
+        <!-- Exported without a permission on purpose: system UI, Bluetooth, Wear and Auto connect as controllers.
+             They can only send episode ids the library already knows (EpisodeMediaResolver), never URLs. -->
+        <service
+            tools:ignore="ExportedService"
+            android:name="app.semapod.player.playback.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- Media button presses while the app isn't running (headset "play", the system's media-resume card) start
+             the service; Media3 then calls onPlaybackResumption. Without it System UI gets no recent root. -->
+        <!-- Android Auto media app (S1-08). -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <receiver
+            android:name="androidx.media3.session.MediaButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
