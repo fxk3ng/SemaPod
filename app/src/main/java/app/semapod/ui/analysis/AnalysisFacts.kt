@@ -13,8 +13,12 @@ sealed interface StepFact {
     /** The stage hasn't run for this episode. */
     data object NotYet : StepFact
 
-    /** It ran with [model] and found [count] items; [failedWindows] answered unusably (ADS). */
-    data class Done(val model: String, val count: Int, val failedWindows: Int = 0) : StepFact
+    /**
+     * It ran with [model] and found [count] items; [failedWindows] answered unusably (ADS). [early]: only the likely
+     * ad breaks so far, transcribed before the rest of the episode (S5-77).
+     */
+    data class Done(val model: String, val count: Int, val failedWindows: Int = 0, val early: Boolean = false) :
+        StepFact
 
     /** It recorded "skip:<why>". */
     data class Skipped(val why: String) : StepFact
@@ -66,9 +70,10 @@ data class AnalysisFacts(val transcript: TranscriptFact, val sync: StepFact, val
             else -> {
                 val failed = FAILED.find(modelId)
                 StepFact.Done(
-                    model = modelName(modelId.replace(FAILED, "").trim()),
+                    model = modelName(modelId.replace(FAILED, "").trim().removePrefix(EARLY)),
                     count = count,
                     failedWindows = failed?.groupValues?.get(1)?.toInt() ?: 0,
+                    early = modelId.startsWith(EARLY),
                 )
             }
         }
@@ -78,6 +83,7 @@ data class AnalysisFacts(val transcript: TranscriptFact, val sync: StepFact, val
 
         private const val SKIP = "skip:"
         private const val CUES = "cues:"
+        private const val EARLY = "early:"
         private val FAILED = Regex("""\((\d+) failed\)""")
         private val NAMES = mapOf(
             "gemini-nano-mlkit" to "Gemini Nano",

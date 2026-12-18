@@ -204,10 +204,13 @@ private fun transcriptText(fact: TranscriptFact): String = stringResource(
 private fun stepText(fact: StepFact): String = when (fact) {
     StepFact.NotYet -> stringResource(R.string.analysis_not_yet)
 
-    is StepFact.Done -> if (fact.failedWindows > 0) {
-        stringResource(R.string.analysis_found_partly, fact.count, fact.model, fact.failedWindows)
-    } else {
-        stringResource(R.string.analysis_found, fact.count, fact.model)
+    is StepFact.Done -> when {
+        fact.early -> stringResource(R.string.analysis_found_early, fact.count, fact.model)
+
+        fact.failedWindows > 0 ->
+            stringResource(R.string.analysis_found_partly, fact.count, fact.model, fact.failedWindows)
+
+        else -> stringResource(R.string.analysis_found, fact.count, fact.model)
     }
 
     is StepFact.Skipped -> stringResource(R.string.analysis_skipped, fact.why)

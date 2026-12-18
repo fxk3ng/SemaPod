@@ -589,6 +589,7 @@
     <string name="analysis_transcript_none">keins (keine Spracherkennung für die Sprache)</string>
     <string name="analysis_found">%1$d gefunden (%2$s)</string>
     <string name="analysis_found_partly">%1$d gefunden (%2$s, %3$d Fenster unbrauchbar)</string>
+    <string name="analysis_found_early">%1$d bisher gefunden, in den wahrscheinlichen Werbepausen (%2$s)</string>
     <string name="analysis_skipped">übersprungen: %1$s</string>
     <string name="analysis_cues_only">%1$d nur über Stichwörter gefunden (%2$s)</string>
     <string name="analysis_run">Jetzt analysieren</string>

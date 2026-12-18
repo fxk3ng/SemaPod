@@ -66,6 +66,15 @@ class AnalysisFactsTest {
         assertEquals(TranscriptFact.NONE, AnalysisFacts.of(none).transcript)
         assertEquals("Gemini Nano + cache", AnalysisFacts.modelName("gemini-nano-mlkit+cache"))
     }
+
+    /** S5-77: the first pass over the likely ad breaks shows the model's name, not "early:gemini-nano-mlkit". */
+    @Test
+    fun theLikelyBreaksFirst() {
+        assertEquals(
+            StepFact.Done("Gemini Nano", 0, early = true),
+            AnalysisFacts.of(row(stages("ads" to "early:gemini-nano-mlkit"))).ads,
+        )
+    }
 }
 
 private const val TAB = 9

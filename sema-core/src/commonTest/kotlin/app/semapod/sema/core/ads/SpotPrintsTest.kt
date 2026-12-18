@@ -225,6 +225,41 @@ class SpotPrintsTest {
         assertEquals(HeadStage.HEAD_HASH, model.stages.getValue("spots").inputHash) // SPOTS still scans it all
     }
 
+    /** S5-77: the show's first prints don't send a finished episode's head through the early ad pass again. */
+    @Test
+    fun aFinishedEpisodesHeadStaysWhenTheLibraryGetsItsFirstPrints() = runTest {
+        val pcm = object : PcmStore {
+            override val decoderId = "fake"
+
+            override suspend fun fingerprint(episodeId: Long) = "fp"
+
+            override suspend fun open(episodeId: Long): PcmSource = episode(1, 60_000)
+
+            override suspend fun release(episodeId: Long) = Unit
+        }
+        var library = emptyList<SpotPrint>()
+        val spots = object : SpotLibrary {
+            override suspend fun hasPrints(episodeId: Long) = library.isNotEmpty()
+
+            override suspend fun prints(episodeId: Long) = library
+        }
+        val head = HeadStage(pcm, spots, AsrStage(noRouter(), pcm), null)
+        val sem = InMemorySem()
+        suspend fun run() = PipelineRunner(listOf(head), sem, InMemoryChunks()) { 1L }.run(1)
+        run()
+        val first = sem.stages(1).getValue("head")
+        library = listOf(SpotPrint("A", 10, Prints(IntArray(SPOT) { it }, IntArray(SPOT))))
+        sem.saveAds(1, emptyList(), StageRecord("ads", "early:gemini-nano-mlkit", 1, "early", 1))
+        run() // ADS only had its early pass: the head is looked at again
+        val second = sem.stages(1).getValue("head")
+        assertEquals("spots", second.modelId)
+        library = emptyList()
+        sem.saveAds(1, emptyList(), record("ads"))
+        run() // the whole episode searched: the head stays, whatever the library says
+        assertEquals(second, sem.stages(1).getValue("head"))
+        assertEquals(first.stageVersion, second.stageVersion)
+    }
+
     /**
      * A library that grows doesn't re-scan an episode; one that was empty does, once it has prints. Without prints the
      * episode's own print is still made (S5-71).

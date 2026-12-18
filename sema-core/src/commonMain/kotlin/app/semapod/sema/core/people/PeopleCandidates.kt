@@ -288,7 +288,8 @@ object PeopleCandidates {
     private val NOTES_CONNECTOR = Regex(
         """(?:^|[\s(])(?:zu Gast(?: ist| sind)?|mein(?:e)? Gast(?: ist)?|Gäste|Gast|Guests?|""" +
             """im Gespräch mit|Interview mit|spricht mit|sprechen mit|joined by|in conversation with|""" +
-            """interview with|talks? (?:to|with)|speaks? with|my guest is)(?=[\s:])""",
+            """interview with|talks? (?:to|with)|speaks? with|my guest is|meets? (?:up )?with|sits? down with|""" +
+            """chats? with|trifft sich mit|unterhält sich mit|redet mit)(?=[\s:])""",
         RegexOption.IGNORE_CASE,
     )
 }

@@ -590,6 +590,7 @@
     <string name="analysis_transcript_none">none (no speech recognizer for the language)</string>
     <string name="analysis_found" tools:ignore="PluralsCandidate">%1$d found (%2$s)</string>
     <string name="analysis_found_partly" tools:ignore="PluralsCandidate">%1$d found (%2$s, %3$d windows unusable)</string>
+    <string name="analysis_found_early" tools:ignore="PluralsCandidate">%1$d found so far, in the likely ad breaks (%2$s)</string>
     <string name="analysis_skipped">skipped: %1$s</string>
     <string name="analysis_cues_only" tools:ignore="PluralsCandidate">%1$d found from cue words only (%2$s)</string>
     <string name="analysis_run">Analyse now</string>

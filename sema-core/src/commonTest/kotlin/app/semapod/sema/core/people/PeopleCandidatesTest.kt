@@ -53,6 +53,15 @@ class PeopleCandidatesTest {
             PeopleCandidates.fromNotes("This week we're joined by Cora Swift and Sam Gallagher, who talk AI."),
         )
         assertEquals(listOf("Jane Doe"), PeopleCandidates.fromNotes("Guest: Dr. Jane Doe"))
+        // S5-77: "meets with", "sits down with".
+        assertEquals(
+            listOf("Lea Sommer"),
+            PeopleCandidates.fromNotes(
+                "In this episode Ida Lund meets with Lea Sommer, the project's lawyer. Together…",
+            ),
+        )
+        assertEquals(listOf("Tom Reed"), PeopleCandidates.fromNotes("Ida sits down with Tom Reed to talk rivers."))
+        assertEquals(listOf("Tom Reed"), PeopleCandidates.fromNotes("Ida Lund trifft sich mit Tom Reed."))
     }
 
     @Test

@@ -15,6 +15,7 @@ import app.semapod.sema.core.pipeline.stages.AsrStage
 import app.semapod.sema.core.pipeline.stages.DecodeStage
 import app.semapod.sema.core.pipeline.stages.PcmStore
 import app.semapod.sema.core.pipeline.timed
+import app.semapod.sema.core.sem.StageRecord
 
 /**
  * Stage 1a (S3-01j, ADR-019): the episode's head before the rest of it is decoded, so the skipper has the pre-roll
@@ -38,8 +39,23 @@ class HeadStage(
     override suspend fun inputHash(ctx: StageContext): String {
         val audio = pcm.fingerprint(ctx.episodeId) ?: throw PipelinePaused(DecodeStage.NO_AUDIO)
         val prints = if (library.hasPrints(ctx.episodeId)) "some" else "none"
-        return ctx.upstreamHash(StageId.SOURCE, extra = "audio=$audio;library=$prints;head=$HEAD_MS")
+        return hash(ctx, audio, prints)
     }
+
+    /**
+     * S5-77: once ADS has searched the whole episode, the show's library gaining its first prints is no reason to
+     * look at the head again: SPOTS scans the whole episode for them, and the early pass would put ADS back to
+     * "early" and make it search again.
+     */
+    override suspend fun keeps(ctx: StageContext, stored: StageRecord): Boolean {
+        val ads = ctx.record(StageId.ADS)?.modelId
+        val audio = pcm.fingerprint(ctx.episodeId)
+        return stored.stageVersion == version && ads != null && !ads.startsWith(AdStage.EARLY) && audio != null &&
+            listOf("some", "none").any { stored.inputHash == hash(ctx, audio, it) }
+    }
+
+    private suspend fun hash(ctx: StageContext, audio: String, prints: String) =
+        ctx.upstreamHash(StageId.SOURCE, extra = "audio=$audio;library=$prints;head=$HEAD_MS")
 
     override suspend fun run(ctx: StageContext, inputHash: String) {
         val head = timed(PART_DECODE) { pcm.head(ctx.episodeId, HEAD_MS) { ctx.progress(it * DECODE_SHARE) } }

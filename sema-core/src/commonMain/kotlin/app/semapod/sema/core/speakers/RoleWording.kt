@@ -20,6 +20,9 @@ internal object RoleWording {
         "mein gast", "meine gaste", "mein heutiger gast", "meine heutige gastin", "meine gastin", "unser gast",
         "unser heutiger gast", "spreche ich heute mit", "spreche ich mit", "zu gast ist", "bei mir ist heute",
         "my guest", "our guest", "joining me", "joins me", "i'm joined by", "with me today",
+        // S5-77: "Today I am here with my colleague …". Not a bare "I am here with": a guest may say it.
+        "today i am here with", "today i'm here with", "i am here today with", "i'm here today with",
+        "here with my colleague", "heute bin ich hier mit", "heute sitze ich hier mit",
     ).map(NameSpotter::tokens)
     private val THANKING = listOf(
         "danke fur die einladung",

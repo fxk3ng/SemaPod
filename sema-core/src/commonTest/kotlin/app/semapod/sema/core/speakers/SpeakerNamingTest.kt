@@ -75,6 +75,21 @@ class SpeakerNamingTest {
         assertEquals(null, two["B"])
     }
 
+    /** S5-77: no welcome, no introduction; the host presents the guest ("Today I am here with …"). */
+    @Test
+    fun theHostPresentsTheGuestWithoutAWelcome() {
+        val cast = EpisodeCast(listOf("Ida Lund"), listOf("Tom Reed"))
+        val t = turns(
+            "A" to "Thank you for listening to River Talk. Today I am here with my colleague Tom Reed.",
+            "A" to "You have a background in hydrology, Tom. How did you get here?",
+            "B" to "First of all, hello Ida and hello everyone. I studied rivers for years.",
+            "A" to "That sounds like a long way.",
+            "B" to "It was, and it still is.",
+        )
+        val n = names(t, cast, show = "River Talk")
+        assertEquals("Ida Lund" to "Tom Reed", n["A"]?.name to n["B"]?.name)
+    }
+
     @Test
     fun twoHostsNoGuestEachSaysWhoTheyAre() {
         val t = turns(

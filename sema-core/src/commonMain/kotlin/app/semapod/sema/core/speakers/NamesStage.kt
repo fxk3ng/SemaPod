@@ -21,8 +21,9 @@ class NamesStage(private val namer: SpeakerNamer) : PipelineStage {
     override val id = StageId.NAMES
 
     // 5 (S5-60): roles told by wording ("mein Gast ist", "danke für die Einladung"). 6 (S5-73): a publisher's slug
-    // ("anna-berg") named as the cast member it stands for. No stage comes after this one.
-    override val version = 6
+    // ("anna-berg") named as the cast member it stands for. 7 (S5-77): "Today I am here with …" is the host's.
+    // No stage comes after this one.
+    override val version = 7
 
     override suspend fun inputHash(ctx: StageContext): String = ctx.upstreamHash(
         StageId.CAST,
