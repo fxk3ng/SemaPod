@@ -243,6 +243,16 @@ class CastStageTest {
         assertEquals(emptyList(), guests("Dams", "Tom Reed speaks with Dana Amos on the phone, aides say."))
     }
 
+    /** S5-78: "<host> meets with X" in the notes makes X the guest. */
+    @Test
+    fun theHostMeetsTheGuest() {
+        val notes = "In this episode Ida Lund meets with Tom Reed, the project's lawyer. They talk about dams."
+        val host = listOf(FeedPerson("Ida Lund", "host"))
+        val info = EpisodeInfo(1, "River Talk", "Dams", notes, emptyList(), host, "")
+        val cast = CastEvidence.decide(CastMaterial(info, emptyList()), null)
+        assertEquals(listOf("Ida Lund") to listOf("Tom Reed"), cast.hosts to cast.guests)
+    }
+
     /** S5-75: the show title names a host by first name or surname, not by an organisation's middle word. */
     @Test
     fun onlyAFirstNameOrSurnameTiesANameToTheShowTitle() {

@@ -142,7 +142,8 @@ class CastMaterial(
             """ (?:und|and|&) ((?:[^\s,.:;!?]+ ){1,4}?)(?:sprechen|reden|diskutieren|analysieren|unterhalten sich|""" +
                 """talk|speak|discuss|chat|break down)(?=\s)"""
         private const val TALKS =
-            """ (?:speaks|talks|sits down|chats|spricht|redet|unterhält sich)(?: heute| today)? (?:with|to|mit)(?=\s)"""
+            """ (?:speaks|talks|sits down|chats|meets(?: up)?|spricht|redet|unterhält sich|trifft sich)""" +
+                """(?: heute| today)? (?:with|to|mit)(?=\s)"""
 
         fun words(text: String): Set<String> =
             PersonNames.key(text).split(Regex("""[^\p{L}]+""")).filter { it.isNotEmpty() }.toSet()

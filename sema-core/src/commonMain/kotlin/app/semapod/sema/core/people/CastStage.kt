@@ -47,8 +47,9 @@ class CastStage(private val reader: CastReader) : PipelineStage {
 
     companion object {
         // 6 (S5-75): only a name's first or last word ties it to the show title ("show name"). 7 (S5-77): guests
-        // the notes name after "meets with", "sits down with", "chats with".
-        const val VERSION = 7
+        // the notes name after "meets with", "sits down with", "chats with". 8: also "<host> meets with X", as the
+        // cast reads it (the candidates alone made X a weak hint).
+        const val VERSION = 8
         private const val KEPT = 4
     }
 }
